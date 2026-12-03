@@ -416,6 +416,13 @@ define('diagram-setup', ['diagram-config'], function(diagramConfig) {
  * Handles links to wiki pages (this is used by both the diagram viewer and the diagram editor).
  */
 define('diagram-link-handler', ['xwiki-utils', 'draw.io.common'], function(xutils) {
+  // Diagrams that don't specify the "Adaptive colors" option use plain colors by default, instead of separate light and
+  // dark mode colors. Otherwise the colors picked in the editor while draw.io is in dark mode (e.g. when following the
+  // OS preference) are stored only as dark mode values, and they are not displayed in view mode, which uses the light
+  // values. A diagram can still opt in for adaptive colors from the Page Setup dialog (Adaptive Colors).
+  // This is set here because this module is loaded by both the diagram viewer and the diagram editor.
+  Graph.defaultAdaptiveColors = 'none';
+
   // See https://about.draw.io/interactive-diagrams-with-custom-links-and-actions/
   // See https://desk.draw.io/support/solutions/articles/16000080137
   // See https://jgraph.github.io/drawio-tools/tools/link.html
