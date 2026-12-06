@@ -1025,6 +1025,7 @@ define('diagram-editor', [
     // This is needed since we do not use drafts and it would create the file to soon, leading to the file being opened
     // in a new window.
     EditorUi.enableDrafts = false;
+    disableThemeSpecificColors();
     var editor = new Editor(/* chromeless: */ uiTheme === 'min', options.themes, /* model: */ null, /* graph: */ null,
       /* editable: */ true);
     var editorUI = new App(editor, options.container);
@@ -1038,6 +1039,29 @@ define('diagram-editor', [
     // The first letter of the file name is used to determine the storage type. Let's use 'X' for XWiki storage.
     editorUI.loadFile('X' + options.fileName, true, file);
     return editorUI;
+  };
+  var forceSingleColorMode = function(originalFunction, singleColorModeArgumentIndex) {
+    var wrapper = function() {
+      var args = Array.prototype.slice.call(arguments);
+      args[singleColorModeArgumentIndex] = true;
+      return originalFunction.apply(this, args);
+    };
+    wrapper.xwikiSingleColorMode = true;
+    return wrapper;
+  };
+
+  // By default, when the editor is in dark mode, the color pickers store the chosen color only as the dark mode value
+  // of a light-dark(lightColor, darkColor) pair, so the chosen color is not displayed in view mode, which uses the
+  // light mode values, but XWiki only displays the light mode so we force the color pickers to store a single color,
+  // used in both light and dark mode.
+  var disableThemeSpecificColors = function() {
+    if (BaseFormatPanel.prototype.createColorOption.xwikiSingleColorMode) {
+      return;
+    }
+
+    BaseFormatPanel.prototype.createColorOption = forceSingleColorMode(BaseFormatPanel.prototype.createColorOption, 8);
+    EditorUi.prototype.pickColor = forceSingleColorMode(EditorUi.prototype.pickColor, 4);
+    EditorUi.prototype.pickColorModal = forceSingleColorMode(EditorUi.prototype.pickColorModal, 4);
   };
 
   var fixEditorUI = function(editorUI) {

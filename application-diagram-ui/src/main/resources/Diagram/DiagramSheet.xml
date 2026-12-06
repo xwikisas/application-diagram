@@ -305,7 +305,11 @@ define('diagram-setup', ['diagram-config'], function(diagramConfig) {
     // Disable the Trello integration.
     'tr': '0',
     // Disable realtime collaboration.
-    'sync': 'none'
+    'sync': 'none',
+    // Open the diagram editor in light mode by default, instead of following the operating system preference, because
+    // the diagrams are displayed in light mode in view mode. Dark mode can still be enabled from Extras > Appearance
+    // or by adding dark=1 to the URL.
+    'dark': '0'
   });
 
   // Disabling the integration with these external services is not enough because the draw.io code has hard-coded
