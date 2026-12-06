@@ -837,6 +837,26 @@ define('diagram-url-io', ['diagram-utils', 'draw.io'], function(diagramUtils) {
 });
 
 /**
+ * Loads the client-side Gliffy converter from the draw.io WebJar. draw.io loads it using the global mxscript()
+ * function (defined by its bootstrap.js, which we don't use) and from DRAWIO_SERVER_URL (i.e. app.diagrams.net).
+ */
+define('diagram-gliffy-import', ['draw.io'], function() {
+  EditorUi.prototype.loadGliffy = function(success, error) {
+    require(['noAMD!draw.io-gliffy'], function() {
+      if (EditorUi.isNativeGliffySupported()) {
+        success();
+      } else if (typeof error === 'function') {
+        error(new Error('The Gliffy converter is not available.'));
+      }
+    }, function(err) {
+      if (typeof error === 'function') {
+        error(err);
+      }
+    });
+  };
+});
+
+/**
   * In case external services are disabled, stop the features that require it (online shape search, help section
   * external links) and show an info dialog.
   */
@@ -889,6 +909,7 @@ define('diagram-editor', [
   'diagram-graph-xml-filter',
   'diagram-link-editor',
   'diagram-image-editor',
+  'diagram-gliffy-import',
   'diagram-external-services'
 ], function($, diagramStore, diagramUtils, diagramUrlIO, diagramConfig, l10n) {
   var diagramEditorKeyboardShortcutsPath = "$services.webjars.url('org.xwiki.contrib:draw.io', 'shortcuts.svg')";

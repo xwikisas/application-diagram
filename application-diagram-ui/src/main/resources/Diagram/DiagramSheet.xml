@@ -331,6 +331,8 @@ define('diagram-setup', ['diagram-config'], function(diagramConfig) {
       // Optional features loaded by draw.io's App.main() at startup (ELK layouts, orthogonal edge routing, Mermaid,
       // VSDX import, etc.). Required since draw.io replaced the mxGraph layouts (tree, flow, etc.) with ELK.
       'draw.io-extensions': drawIOBasePath + 'js/extensions.min',
+      // Since 31.4.0 drawio provides the gliffy conversion via client-side.
+      'draw.io-gliffy': drawIOBasePath + 'js/gliffy/drawio-gliffy.min',
       // The stencil (XML) shapes used by the shape libraries (e.g. Signs, Cisco, Electrical). draw.io doesn't provide
       // the stencil XML files anymore, they are bundled in this file which overwrites mxStencilRegistry.loadStencil(),
       // so it must be loaded after the editor / viewer code. We use two module ids because the dependencies differ.
@@ -345,6 +347,7 @@ define('diagram-setup', ['diagram-config'], function(diagramConfig) {
       'mxgraph-viewer': ['noDocWrite!mxgraph-client', 'sanitizer-global'],
       'draw.io-core': ['mxgraph-editor', 'base64', 'pako-global', 'spin-global', 'jszip-global', 'freehand', 'rough'],
       'draw.io-extensions': ['draw.io-core'],
+      'draw.io-gliffy': ['draw.io-core'],
       'draw.io-stencils': ['mxgraph-editor'],
       'draw.io.viewer-core': ['mxgraph-viewer', 'pako-global', 'spin-global', 'rough'],
       'draw.io.viewer-stencils': ['mxgraph-viewer']
