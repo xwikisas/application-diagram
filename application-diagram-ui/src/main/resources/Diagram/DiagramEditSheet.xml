@@ -1046,11 +1046,39 @@ define('diagram-editor', [
     fixKeyboardShortcutsAction(editorUI);
     fixEditorButtons($(editorUI.container));
     removeThemeButton();
+    fixToolbarZoom(editorUI);
     // These are not present on mobile.
     if (editorUI.menubar != null) {
       removeCompactModeToggle(editorUI);
       fixFullScreenToggle(editorUI);
     }
+  };
+
+  var fixToolbarZoom = function(editorUI) {
+    var graph = editorUI.editor.graph;
+    var originalLazyZoom = graph.lazyZoom;
+    graph.lazyZoom = function(zoomIn, ignoreCursorPosition) {
+      if (!ignoreCursorPosition &amp;&amp; this.scrollbars) {
+        // Zoom around the mouse cursor is not affected.
+        return originalLazyZoom.apply(this, arguments);
+      }
+      // When zooming around the center of the visible area (toolbar buttons, keyboard shortcuts) drawio computes the
+      // center using offsetLeft / offsetTop (relative to the offset parent) but converts it back using
+      // mxUtils.getOffset (relative to the page). These differ because the editor is embedded in the wiki page, so the
+      // zoom drifts.
+      var container = this.container;
+      var offset = mxUtils.getOffset(container);
+      Object.defineProperties(container, {
+        offsetLeft: {configurable: true, get: function() { return offset.x; }},
+        offsetTop: {configurable: true, get: function() { return offset.y; }}
+      });
+      try {
+        return originalLazyZoom.apply(this, arguments);
+      } finally {
+        delete container.offsetLeft;
+        delete container.offsetTop;
+      }
+    };
   };
 
   var fixLoadUrl = function(editorUI) {
