@@ -306,9 +306,8 @@ define('diagram-setup', ['diagram-config'], function(diagramConfig) {
     'tr': '0',
     // Disable realtime collaboration.
     'sync': 'none',
-    // Open the diagram editor in light mode by default, instead of following the operating system preference, because
-    // the diagrams are displayed in light mode in view mode. Dark mode can still be enabled from Extras > Appearance
-    // or by adding dark=1 to the URL.
+    // Open the diagram editor in light mode, instead of following the operating system preference, because the
+    // diagrams are displayed in light mode in view mode. See also the setDarkMode override in DiagramEditSheet.
     'dark': '0'
   });
 
@@ -335,11 +334,11 @@ define('diagram-setup', ['diagram-config'], function(diagramConfig) {
       // Optional features loaded by draw.io's App.main() at startup. Required since draw.io replaced the mxGraph
       // layouts (tree, flow, etc.) with ELK.
       'draw.io-extensions': drawIOBasePath + 'js/extensions.min',
-      // Since 31.4.0 drawio provides the gliffy conversion via client-side.
+      // Since 31.4.0 drawio provides a client-side gliffy converter.
       'draw.io-gliffy': drawIOBasePath + 'js/gliffy/drawio-gliffy.min',
-      // The stencil (XML) shapes used by the shape libraries draw.io doesn't provide
-      // the stencil XML files anymore, they are bundled in this file which overwrites mxStencilRegistry.loadStencil(),
-      // so it must be loaded after the editor / viewer code.
+      // The stencil (XML) shapes used by the shape libraries. draw.io doesn't provide the stencil XML files anymore,
+      // they are bundled in this file which overwrites mxStencilRegistry.loadStencil(), so it must be loaded after the
+      // editor / viewer code.
       'draw.io-stencils': drawIOBasePath + 'js/stencils.min',
       'draw.io.viewer-stencils': drawIOBasePath + 'js/stencils.min',
       'draw.io.viewer-core': drawIOBasePath + 'js/draw.io.viewer.min',
@@ -1057,8 +1056,8 @@ define('diagram-utils', ['jquery', 'diagram-link-handler'], function($, diagramL
 }
 
 /**
- * Overwrite XWiki skin styles
-*/
+ * Overwrite XWiki skin styles.
+ */
 :where(.diagram-editor *,
 .mxPopupMenu *,
 .mxWindow *,
@@ -1214,13 +1213,15 @@ input[name="geBackgroundImageDialogOption"] {
   margin-bottom: 0px !important;
 }
 
+/* Align the checkboxes of the More Shapes dialog footer with their labels. */
 .geDialog .geMoreShapesFooterCheck {
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
-/* The z-index is used as an inline style and we have to use the !important modifier to make sure tha is applied .*/
+/* The z-index is set as an inline style, so we have to use the !important modifier to make sure that ours is
+  applied. */
 .geColorWindow {
   z-index: 5 !important;
 }
@@ -1377,8 +1378,7 @@ body.geEditor {
 }
 
 /* The draw.io styles set the background and border colors of all the input elements inside .geEditor with a higher
-  specificity than the skin, which breaks the form action buttons (e.g. Save &amp;
-  View). We restore the skin styles. */
+  specificity than the skin, which breaks the form action buttons (e.g. Save &amp; View). We restore the skin styles. */
 body.geEditor input.btn-default {
   background-color: lighten(@btn-default-bg, 5%);
   border: 1px solid darken(@btn-default-bg, 10%);
@@ -1400,7 +1400,8 @@ body.geEditor input.btn-primary:hover {
   border: 1px solid darken(@btn-primary-bg, 5%);
 }
 
-/* Primary buttons added to the draw.io menu bar The draw.io styles for the menu bar items (.geItem) overwrite the skin styles, especially on hover. */
+/* Primary buttons added to the draw.io menu bar. The draw.io styles for the menu bar items (.geItem) overwrite the
+  skin styles, especially on hover. */
 .geEditor .geItem.btn-primary {
   border: 1px solid @btn-primary-bg;
 }

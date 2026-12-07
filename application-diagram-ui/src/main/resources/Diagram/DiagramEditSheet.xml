@@ -1060,7 +1060,7 @@ define('diagram-editor', [
 
   // By default, when the editor is in dark mode, the color pickers store the chosen color only as the dark mode value
   // of a light-dark(lightColor, darkColor) pair, so the chosen color is not displayed in view mode, which uses the
-  // light mode values, but XWiki only displays the light mode so we force the color pickers to store a single color,
+  // light mode values. Since XWiki only displays the light mode, we force the color pickers to store a single color,
   // used in both light and dark mode.
   var disableThemeSpecificColors = function() {
     if (BaseFormatPanel.prototype.createColorOption.xwikiSingleColorMode) {
