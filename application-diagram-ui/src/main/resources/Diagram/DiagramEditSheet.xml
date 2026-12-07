@@ -1040,6 +1040,14 @@ define('diagram-editor', [
     editorUI.loadFile('X' + options.fileName, true, file);
     return editorUI;
   };
+
+  // Always use the light theme in the diagram editor, because the diagrams are displayed in light mode in view mode.
+  // Otherwise drawio follows the operating system preference.
+  var originalSetDarkMode = EditorUi.prototype.setDarkMode;
+  EditorUi.prototype.setDarkMode = function() {
+    return originalSetDarkMode.call(this, false);
+  };
+
   var forceSingleColorMode = function(originalFunction, singleColorModeArgumentIndex) {
     var wrapper = function() {
       var args = Array.prototype.slice.call(arguments);
@@ -1204,6 +1212,8 @@ define('diagram-editor', [
       'synchronize', 'new', 'open', 'save', 'saveAs', 'rename', 'makeCopy', 'close',
       // Extras menu
       'autosave', 'showStartScreen', 'plugins', 'offline', 'chromeApp',
+      // Extras > Appearance menu (the editor always uses the light theme)
+      'lightMode', 'darkMode',
        // Help menu
       'downloadDesktop', 'useOffline',
       // ExportAs
