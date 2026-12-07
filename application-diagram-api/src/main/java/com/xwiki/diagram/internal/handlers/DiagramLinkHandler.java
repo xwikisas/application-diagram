@@ -118,7 +118,7 @@ public class DiagramLinkHandler
      */
     private Boolean isXWikiCustomLink(String href)
     {
-        return href.substring(0, CUSTOM_LINK_PREFIX.length()).contentEquals(CUSTOM_LINK_PREFIX);
+        return href.startsWith(CUSTOM_LINK_PREFIX);
     }
 
     /**
