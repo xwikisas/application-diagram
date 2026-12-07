@@ -332,14 +332,14 @@ define('diagram-setup', ['diagram-config'], function(diagramConfig) {
       'mxgraph-editor': drawIOBasePath + 'js/draw.io.grapheditor.min',
       'mxgraph-viewer': drawIOBasePath + 'js/draw.io.graphviewer.min',
       'draw.io-core': drawIOBasePath + 'js/draw.io.min',
-      // Optional features loaded by draw.io's App.main() at startup (ELK layouts, orthogonal edge routing, Mermaid,
-      // VSDX import, etc.). Required since draw.io replaced the mxGraph layouts (tree, flow, etc.) with ELK.
+      // Optional features loaded by draw.io's App.main() at startup. Required since draw.io replaced the mxGraph
+      // layouts (tree, flow, etc.) with ELK.
       'draw.io-extensions': drawIOBasePath + 'js/extensions.min',
       // Since 31.4.0 drawio provides the gliffy conversion via client-side.
       'draw.io-gliffy': drawIOBasePath + 'js/gliffy/drawio-gliffy.min',
-      // The stencil (XML) shapes used by the shape libraries (e.g. Signs, Cisco, Electrical). draw.io doesn't provide
+      // The stencil (XML) shapes used by the shape libraries draw.io doesn't provide
       // the stencil XML files anymore, they are bundled in this file which overwrites mxStencilRegistry.loadStencil(),
-      // so it must be loaded after the editor / viewer code. We use two module ids because the dependencies differ.
+      // so it must be loaded after the editor / viewer code.
       'draw.io-stencils': drawIOBasePath + 'js/stencils.min',
       'draw.io.viewer-stencils': drawIOBasePath + 'js/stencils.min',
       'draw.io.viewer-core': drawIOBasePath + 'js/draw.io.viewer.min',
@@ -423,11 +423,9 @@ define('diagram-setup', ['diagram-config'], function(diagramConfig) {
  * Handles links to wiki pages (this is used by both the diagram viewer and the diagram editor).
  */
 define('diagram-link-handler', ['xwiki-utils', 'draw.io.common'], function(xutils) {
-  // Diagrams that don't specify the "Adaptive colors" option use plain colors by default, instead of separate light and
-  // dark mode colors. Otherwise the colors picked in the editor while draw.io is in dark mode (e.g. when following the
-  // OS preference) are stored only as dark mode values, and they are not displayed in view mode, which uses the light
-  // values. A diagram can still opt in for adaptive colors from the Page Setup dialog (Adaptive Colors).
-  // This is set here because this module is loaded by both the diagram viewer and the diagram editor.
+  // Diagrams that don't specify the `Adaptive colors` option use plain colors by default, instead of separate light and
+  // dark mode colors. Otherwise the colors picked in the editor while draw.io is in dark mode are stored only as dark
+  // mode values, and they are not displayed in view mode, which uses the light values.
   Graph.defaultAdaptiveColors = 'none';
 
   // See https://about.draw.io/interactive-diagrams-with-custom-links-and-actions/
@@ -1060,8 +1058,6 @@ define('diagram-utils', ['jquery', 'diagram-link-handler'], function($, diagramL
 
 /**
  * Overwrite XWiki skin styles
- Revert the box sizing set by the skin (Bootstrap) for all elements, without overwriting the box sizing set by the
-  draw.io styles (hence the zero specificity).
 */
 :where(.diagram-editor *,
 .mxPopupMenu *,
@@ -1370,7 +1366,6 @@ body.geEditor {
   width: auto;
 }
 
-/* These bars span the whole editor grid and have width 100% and padding. */
 .diagram-editor.geEditor &gt; .geToolbarContainer,
 .diagram-editor.geEditor &gt; .geTabContainer {
   box-sizing: border-box;
@@ -1381,9 +1376,9 @@ body.geEditor {
   background-color: @btn-primary-bg;
 }
 
-/* The draw.io styles set the background and border colors of all the input elements inside .geEditor (including the
-  body element, see above) with a higher specificity than the skin, which breaks the form action buttons (e.g. Save &amp;
-  View). We restore the skin styles (see Bootstrap's buttons.less and Flamingo's buttons.less). */
+/* The draw.io styles set the background and border colors of all the input elements inside .geEditor with a higher
+  specificity than the skin, which breaks the form action buttons (e.g. Save &amp;
+  View). We restore the skin styles. */
 body.geEditor input.btn-default {
   background-color: lighten(@btn-default-bg, 5%);
   border: 1px solid darken(@btn-default-bg, 10%);
@@ -1405,8 +1400,7 @@ body.geEditor input.btn-primary:hover {
   border: 1px solid darken(@btn-primary-bg, 5%);
 }
 
-/* Primary buttons added to the draw.io menu bar (e.g. the Save button of the inline diagram editor). The draw.io styles
-  for the menu bar items (.geItem) overwrite the skin styles, especially on hover. */
+/* Primary buttons added to the draw.io menu bar The draw.io styles for the menu bar items (.geItem) overwrite the skin styles, especially on hover. */
 .geEditor .geItem.btn-primary {
   border: 1px solid @btn-primary-bg;
 }
