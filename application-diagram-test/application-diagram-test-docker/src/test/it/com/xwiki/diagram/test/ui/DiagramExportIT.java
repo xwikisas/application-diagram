@@ -131,7 +131,6 @@ class DiagramExportIT
         DiagramEditor editor = editPage.getDiagramEditor();
 
         DiagramExportDialog dialog = editor.openExportDialog("PNG...");
-        // The "Selection Only" option is displayed only when there are selected shapes (see below).
         assertTrue(dialog.getOptions().containsAll(List.of("Transparent Background", "Shadow", "Grid",
             "Include a copy of my diagram")), dialog.getOptions().toString());
         DownloadedFile png = dialog.export("full-diagram.png");
