@@ -1222,7 +1222,13 @@ input[name="geBackgroundImageDialogOption"] {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-}</code>
+}
+
+/* The z-index is used as an inline style and we have to use the !important modifier to make sure tha is applied .*/
+.geColorWindow {
+  z-index: 5 !important;
+}
+</code>
     </property>
     <property>
       <contentType>CSS</contentType>
