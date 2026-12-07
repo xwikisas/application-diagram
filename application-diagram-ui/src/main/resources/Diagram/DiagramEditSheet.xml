@@ -598,7 +598,7 @@ EditorUi.prototype.showBackgroundImageDialog = function (apply, img, color, show
   });
 
   var dlg = new BackgroundImageDialog(this, apply, img, color, showColor);
-  this.showDialog(dlg.container, 420, (showColor) ? 260 : 240, true, true);
+  this.showDialog(dlg.container, 420, (showColor) ? 340 : 320, true, true);
   dlg.init();
 };
 
