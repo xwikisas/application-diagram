@@ -598,7 +598,7 @@ EditorUi.prototype.showBackgroundImageDialog = function (apply, img, color, show
   });
 
   var dlg = new BackgroundImageDialog(this, apply, img, color, showColor);
-  this.showDialog(dlg.container, 420, (showColor) ? 260 : 240, true, true);
+  this.showDialog(dlg.container, 420, (showColor) ? 340 : 320, true, true);
   dlg.init();
 };
 
@@ -837,6 +837,26 @@ define('diagram-url-io', ['diagram-utils', 'draw.io'], function(diagramUtils) {
 });
 
 /**
+ * Loads the client-side Gliffy converter from the draw.io WebJar. draw.io loads it using the global mxscript()
+ * function (defined by its bootstrap.js, which we don't use) and from DRAWIO_SERVER_URL (i.e. app.diagrams.net).
+ */
+define('diagram-gliffy-import', ['draw.io'], function() {
+  EditorUi.prototype.loadGliffy = function(success, error) {
+    require(['noAMD!draw.io-gliffy'], function() {
+      if (EditorUi.isNativeGliffySupported()) {
+        success();
+      } else if (typeof error === 'function') {
+        error(new Error('The Gliffy converter is not available.'));
+      }
+    }, function(err) {
+      if (typeof error === 'function') {
+        error(err);
+      }
+    });
+  };
+});
+
+/**
   * In case external services are disabled, stop the features that require it (online shape search, help section
   * external links) and show an info dialog.
   */
@@ -889,6 +909,7 @@ define('diagram-editor', [
   'diagram-graph-xml-filter',
   'diagram-link-editor',
   'diagram-image-editor',
+  'diagram-gliffy-import',
   'diagram-external-services'
 ], function($, diagramStore, diagramUtils, diagramUrlIO, diagramConfig, l10n) {
   var diagramEditorKeyboardShortcutsPath = "$services.webjars.url('org.xwiki.contrib:draw.io', 'shortcuts.svg')";
@@ -1004,6 +1025,7 @@ define('diagram-editor', [
     // This is needed since we do not use drafts and it would create the file to soon, leading to the file being opened
     // in a new window.
     EditorUi.enableDrafts = false;
+    disableThemeSpecificColors();
     var editor = new Editor(/* chromeless: */ uiTheme === 'min', options.themes, /* model: */ null, /* graph: */ null,
       /* editable: */ true);
     var editorUI = new App(editor, options.container);
@@ -1019,17 +1041,76 @@ define('diagram-editor', [
     return editorUI;
   };
 
+  // Always use the light theme in the diagram editor, because the diagrams are displayed in light mode in view mode.
+  // Otherwise drawio follows the operating system preference.
+  var originalSetDarkMode = EditorUi.prototype.setDarkMode;
+  EditorUi.prototype.setDarkMode = function() {
+    return originalSetDarkMode.call(this, false);
+  };
+
+  var forceSingleColorMode = function(originalFunction, singleColorModeArgumentIndex) {
+    var wrapper = function() {
+      var args = Array.prototype.slice.call(arguments);
+      args[singleColorModeArgumentIndex] = true;
+      return originalFunction.apply(this, args);
+    };
+    wrapper.xwikiSingleColorMode = true;
+    return wrapper;
+  };
+
+  // By default, when the editor is in dark mode, the color pickers store the chosen color only as the dark mode value
+  // of a light-dark(lightColor, darkColor) pair, so the chosen color is not displayed in view mode, which uses the
+  // light mode values. Since XWiki only displays the light mode, we force the color pickers to store a single color,
+  // used in both light and dark mode.
+  var disableThemeSpecificColors = function() {
+    if (BaseFormatPanel.prototype.createColorOption.xwikiSingleColorMode) {
+      return;
+    }
+
+    BaseFormatPanel.prototype.createColorOption = forceSingleColorMode(BaseFormatPanel.prototype.createColorOption, 8);
+    EditorUi.prototype.pickColor = forceSingleColorMode(EditorUi.prototype.pickColor, 4);
+    EditorUi.prototype.pickColorModal = forceSingleColorMode(EditorUi.prototype.pickColorModal, 4);
+  };
+
   var fixEditorUI = function(editorUI) {
     cleanMenu(editorUI);
     renameMenu(editorUI);
     fixKeyboardShortcutsAction(editorUI);
     fixEditorButtons($(editorUI.container));
     removeThemeButton();
+    fixToolbarZoom(editorUI);
     // These are not present on mobile.
     if (editorUI.menubar != null) {
       removeCompactModeToggle(editorUI);
       fixFullScreenToggle(editorUI);
     }
+  };
+
+  var fixToolbarZoom = function(editorUI) {
+    var graph = editorUI.editor.graph;
+    var originalLazyZoom = graph.lazyZoom;
+    graph.lazyZoom = function(zoomIn, ignoreCursorPosition) {
+      if (!ignoreCursorPosition &amp;&amp; this.scrollbars) {
+        // Zoom around the mouse cursor is not affected.
+        return originalLazyZoom.apply(this, arguments);
+      }
+      // When zooming around the center of the visible area (toolbar buttons, keyboard shortcuts) drawio computes the
+      // center using offsetLeft / offsetTop (relative to the offset parent) but converts it back using
+      // mxUtils.getOffset (relative to the page). These differ because the editor is embedded in the wiki page, so the
+      // zoom drifts.
+      var container = this.container;
+      var offset = mxUtils.getOffset(container);
+      Object.defineProperties(container, {
+        offsetLeft: {configurable: true, get: function() { return offset.x; }},
+        offsetTop: {configurable: true, get: function() { return offset.y; }}
+      });
+      try {
+        return originalLazyZoom.apply(this, arguments);
+      } finally {
+        delete container.offsetLeft;
+        delete container.offsetTop;
+      }
+    };
   };
 
   var fixLoadUrl = function(editorUI) {
@@ -1131,6 +1212,8 @@ define('diagram-editor', [
       'synchronize', 'new', 'open', 'save', 'saveAs', 'rename', 'makeCopy', 'close',
       // Extras menu
       'autosave', 'showStartScreen', 'plugins', 'offline', 'chromeApp',
+      // Extras > Appearance menu (the editor always uses the light theme)
+      'lightMode', 'darkMode',
        // Help menu
       'downloadDesktop', 'useOffline',
       // ExportAs
@@ -1296,6 +1379,9 @@ define('diagram-editor', [
       // We need this CSS class on the body element in order to have proper styling for the UI elements (menus, dialogs,
       // tooltips) that are added directly under the body element.
       $(document.body).addClass('geEditor');
+      // The draw.io editor layout is a CSS grid defined on the .geEditor container (drawio uses the body
+      // element as container).
+      $(this).addClass('geEditor');
       createDiagramEditor($.extend(getDiagramEditorConfig(this), options));
       $(this).removeClass('loading');
     });
