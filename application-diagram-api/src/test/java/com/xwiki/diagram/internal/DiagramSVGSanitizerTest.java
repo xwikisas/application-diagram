@@ -50,7 +50,7 @@ class DiagramSVGSanitizerTest
      * Like the platform sanitizer, the SVG filter primitives are only known by their camel case name.
      */
     private static final Set<String> ALLOWED_ELEMENTS =
-        Set.of("svg", "g", "rect", "a", "text", "switch", "div", "defs", "filter", "feGaussianBlur", "feOffset");
+        Set.of("svg", "g", "rect", "a", "text", "switch", "div", "br", "defs", "filter", "feGaussianBlur", "feOffset");
 
     private static final Set<String> ALLOWED_ATTRIBUTES =
         Set.of("width", "height", "x", "y", "xlink:href", "style", "id", "filter", "in", "stddeviation", "dx");
@@ -113,6 +113,16 @@ class DiagramSVGSanitizerTest
 
         assertEquals("<svg><rect x=\"1\"/><a><text>t</text></a><foreignObject><div>d</div></foreignObject></svg>",
             result);
+    }
+
+    @Test
+    void sanitizeKeepsEndTagOfEmptyHTMLElements()
+    {
+        String svg = "<svg><rect x=\"1\"></rect><foreignObject><div><div>Label</div><div style=\"color: red\"/>"
+            + "<br/></div></foreignObject><text></text></svg>";
+
+        assertEquals("<svg><rect x=\"1\"/><foreignObject><div><div>Label</div><div style=\"color: red\"></div>"
+            + "<br/></div></foreignObject><text/></svg>", this.sanitizer.sanitize(svg));
     }
 
     @Test

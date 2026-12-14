@@ -1148,6 +1148,12 @@ define('diagram-utils', ['jquery', 'diagram-link-handler'], function($, diagramL
   min-width: 1px;
 }
 
+
+.diagram-svg &gt; svg {
+  max-width: 100%;
+  height: auto;
+}
+
 /**
  * Diagram Macro
  */

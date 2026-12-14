@@ -45,7 +45,10 @@
   ## see https://github.com/xwikisas/application-diagram/issues/311
   ## The SVG image is cleaned (and the XML prelude and doctype removed) before being included in the page because it
   ## is provided by the user that edited the diagram.
-  $services.diagram.sanitizeSVG($diagramDoc.getAttachment($svgAttachmentFilename).getContentAsString())
+  ## The wrapper is used to scale the SVG down to the available width.
+  &lt;div class="diagram-svg"&gt;
+    $services.diagram.sanitizeSVG($diagramDoc.getAttachment($svgAttachmentFilename).getContentAsString())
+  &lt;/div&gt;
 #end
 ##
 ## Sets $isInEditMode to true when the current request is for editing the page.
