@@ -66,6 +66,9 @@ public class DiagramSVGSanitizer
 
     private static final String XMLNS = "xmlns";
 
+    private static final Set<String> HTML_VOID_ELEMENTS = Set.of("area", "base", "br", "col", "embed", "hr", "img",
+        "input", "link", "meta", "source", "track", "wbr");
+
     @Inject
     private HTMLElementSanitizer htmlElementSanitizer;
 
@@ -90,7 +93,7 @@ public class DiagramSVGSanitizer
             if (!"svg".equalsIgnoreCase(root.getTagName())) {
                 return "";
             }
-            sanitizeChildren(root);
+            sanitizeChildren(root, false);
             sanitizeAttributes(root);
             // Prevent the SVG from being parsed as wiki syntax (e.g. to close the HTML macro that wraps it).
             return XMLUtils.serialize(root, false).replace("{", "&#123;");
@@ -100,7 +103,7 @@ public class DiagramSVGSanitizer
         }
     }
 
-    private void sanitizeChildren(Node parent)
+    private void sanitizeChildren(Node parent, boolean isHTML)
     {
         List<Node> children = new ArrayList<>();
         for (Node child = parent.getFirstChild(); child != null; child = child.getNextSibling()) {
@@ -108,13 +111,7 @@ public class DiagramSVGSanitizer
         }
         for (Node child : children) {
             if (child.getNodeType() == Node.ELEMENT_NODE) {
-                Element element = (Element) child;
-                if (isElementAllowed(element)) {
-                    sanitizeAttributes(element);
-                    sanitizeChildren(element);
-                } else {
-                    parent.removeChild(element);
-                }
+                sanitizeElement((Element) child, isHTML);
             } else if (child.getNodeType() == Node.CDATA_SECTION_NODE) {
                 // Use a text node so that the content is escaped when serialized.
                 parent.replaceChild(parent.getOwnerDocument().createTextNode(child.getNodeValue()), child);
@@ -122,6 +119,22 @@ public class DiagramSVGSanitizer
                 // Comments, processing instructions, etc.
                 parent.removeChild(child);
             }
+        }
+    }
+
+    private void sanitizeElement(Element element, boolean isHTML)
+    {
+        if (!isElementAllowed(element)) {
+            element.getParentNode().removeChild(element);
+            return;
+        }
+        sanitizeAttributes(element);
+        String name = element.getTagName().toLowerCase(Locale.ROOT);
+        sanitizeChildren(element, isHTML || FOREIGN_OBJECT.equals(name));
+        if (isHTML && !element.hasChildNodes() && !HTML_VOID_ELEMENTS.contains(name)) {
+            // Force the serializer to write an end tag, because <eg/> swallow the content after them since they are
+            // treated as an opened tag.
+            element.appendChild(element.getOwnerDocument().createTextNode(""));
         }
     }
 
