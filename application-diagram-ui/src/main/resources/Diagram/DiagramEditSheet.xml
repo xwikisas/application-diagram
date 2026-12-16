@@ -1081,6 +1081,7 @@ define('diagram-editor', [
     fixToolbarZoom(editorUI);
     // These are not present on mobile.
     if (editorUI.menubar != null) {
+      removeAppIcon(editorUI);
       removeCompactModeToggle(editorUI);
       fixFullScreenToggle(editorUI);
     }
@@ -1275,6 +1276,13 @@ define('diagram-editor', [
           originalFunct.apply(this, arguments);
         }
       };
+    }
+  };
+
+  var removeAppIcon = function(editorUI) {
+    if (editorUI.appIcon) {
+      editorUI.appIcon.remove();
+      editorUI.appIcon = null;
     }
   };
 
