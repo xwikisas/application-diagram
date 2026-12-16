@@ -518,7 +518,7 @@ class DiagramEditorIT
     {
         // The background image is stored as JSON, e.g. {"src": "data:image/png;base64,...", "width": 320, ...}. The
         // image is embedded in the diagram when it's loaded from an URL.
-        String backgroundImage = model.getAttribute("backgroun        // The \"Selection Only\" option is displayed only when there are selected shapes (see below).dImage");
+        String backgroundImage = model.getAttribute("backgroundImage");
         assertTrue(backgroundImage.contains("\"src\":\"data:image/png") || backgroundImage.contains(IMAGE),
             backgroundImage.substring(0, Math.min(100, backgroundImage.length())));
     }
